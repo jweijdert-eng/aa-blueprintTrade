@@ -52,7 +52,9 @@
                         <td class="bp-getal">{{ b.runs_label }}</td>
                         <td>{{ b.character.character_name }}</td>
                         <td class="bp-actie">
-                            {% if b.id in lopend %}
+                            {% if b.character.character_id in eigen_ids %}
+                                <span class="bp-dim">{% translate "van jezelf" %}</span>
+                            {% elif b.id in lopend %}
                                 <span class="bp-dim">{% translate "aangevraagd" %}</span>
                             {% elif b.is_origineel %}
                                 {% comment %}

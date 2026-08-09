@@ -61,6 +61,10 @@ def bibliotheek(request) -> HttpResponse:
     ctx = _basis(request, "bibliotheek")
     ctx.update({
         "blueprints": qs[:500],
+        # Op je eigen blueprints hoort geen knop te staan. Hem tonen en de
+        # aanvraag dan weigeren met "die is van jezelf" is geen foutmelding
+        # maar een knop die nooit had moeten bestaan.
+        "eigen_ids": {c.character_id for c in ctx["mijn_characters"]},
         "aantal": qs.count(),
         "zoek": zoek,
         "gekozen_eigenaar": eigenaar,
