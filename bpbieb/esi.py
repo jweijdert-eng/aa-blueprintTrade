@@ -15,6 +15,10 @@ ESI = "https://esi.evetech.net/latest"
 UA = {"User-Agent": "aa-bpbieb (Alliance Auth plugin; maintainer: Dutch Legions)"}
 
 SCOPE = "esi-characters.read_blueprints.v1"
+# Niet gevraagd bij het koppelen: structuurnamen zijn mooi meegenomen, maar een
+# herkoppeling afdwingen is het niet waard. Bijna elk account heeft dit token al
+# van een andere plugin liggen — dan gebruiken we dat.
+STRUCTURES_SCOPE = "esi-universe.read_structures.v1"
 
 RETRY_STATUS = {420, 429, 500, 502, 503, 504}
 MAX_TRIES = 4
@@ -113,6 +117,52 @@ def blueprints(character_id):
         rijen.extend(blok)
 
     return rijen
+
+
+def _publiek(path):
+    """Een call zonder token, voor wat iedereen mag zien."""
+    try:
+        r = _session.get(f"{ESI}{path}", headers=UA,
+                         params={"datasource": "tranquility"}, timeout=20)
+        return r.json() if r.status_code == 200 else None
+    except (requests.RequestException, ValueError):
+        return None
+
+
+def station_naam(station_id):
+    """Naam van een NPC-station. Publiek, geen token nodig."""
+    data = _publiek(f"/universe/stations/{station_id}/")
+    return (data or {}).get("name") or ""
+
+
+def structuur_naam(structure_id, character_id=None):
+    """Naam van een spelersstructuur.
+
+    Vereist een token met de structures-scope én dockingrechten. Het token van
+    de eigenaar van de blueprint eerst: die heeft er spullen liggen, dus die
+    mag er vrijwel zeker aanmeren. Een willekeurig ander token krijgt van ESI
+    een 403 op een structuur waar dat character niets te zoeken heeft.
+
+    Lukt het met geen enkel token, dan blijft de naam leeg. Dat is geen fout
+    maar een feit over die structuur.
+    """
+    from esi.models import Token
+
+    tokens = list(Token.objects.filter(scopes__name=STRUCTURES_SCOPE,
+                                       character_id=character_id)) if character_id else []
+    tokens += list(Token.objects.filter(scopes__name=STRUCTURES_SCOPE)
+                   .exclude(character_id=character_id or 0)
+                   .order_by("-created")[:10])
+
+    for token in tokens:
+        try:
+            toegang = token.valid_access_token()
+        except Exception:  # noqa: BLE001
+            continue
+        data, _headers = _request(f"/universe/structures/{structure_id}/", toegang)
+        if data:
+            return data.get("name") or ""
+    return ""
 
 
 def characters(user):

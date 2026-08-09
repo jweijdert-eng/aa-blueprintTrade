@@ -5,5 +5,5 @@ zet ze in één doorzoekbare lijst, en laat leden bij de eigenaar een kopie
 aanvragen.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __title__ = "Blueprint Bibliotheek"

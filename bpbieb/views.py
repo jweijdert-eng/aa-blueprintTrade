@@ -2,7 +2,7 @@
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
-from django.db.models import Count, Max, Q
+from django.db.models import Case, Count, IntegerField, Max, Value, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 from esi.decorators import token_required
 
 from . import __version__, esi, meldingen
-from .models import Blueprint, Instellingen, Verzoek
+from .models import Blueprint, Instellingen, Locatie, Verzoek
 from .tasks import ververs_character
 
 
@@ -41,16 +41,32 @@ def bibliotheek(request) -> HttpResponse:
     instellingen = Instellingen.load()
     zoek = (request.GET.get("q") or "").strip()
     eigenaar = (request.GET.get("eigenaar") or "").strip()
+    locatie = (request.GET.get("locatie") or "").strip()
 
+    # Sorteren op locatie zodat `regroup` in de template kopjes kan maken.
+    # Drie sleutels, in deze volgorde en niet anders:
+    #   1. naamloze locaties achteraan — anders begint de pagina met wat je
+    #      juist níet kunt thuisbrengen;
+    #   2. de naam;
+    #   3. het locatie-id, want álle naamloze structuren delen dezelfde lege
+    #      naam. Zonder dit staan ze door elkaar, en omdat `regroup` alleen
+    #      opeenvolgende rijen samenneemt krijgt dezelfde structuur dan om de
+    #      haverklap een nieuw kopje.
     qs = (Blueprint.objects
-          .select_related("eve_type", "character")
-          .order_by("eve_type__name", "-material_efficiency", "-time_efficiency"))
+          .select_related("eve_type", "character", "locatie")
+          .annotate(naamloos=Case(When(locatie__naam="", then=Value(1)),
+                                  When(locatie__isnull=True, then=Value(1)),
+                                  default=Value(0), output_field=IntegerField()))
+          .order_by("naamloos", "locatie__naam", "locatie_id",
+                    "eve_type__name", "-material_efficiency", "-time_efficiency"))
     if not instellingen.toon_kopieen:
         qs = qs.exclude(quantity=-2)
     if zoek:
         qs = qs.filter(eve_type__name__icontains=zoek)
     if eigenaar:
         qs = qs.filter(character__character_id=eigenaar)
+    if locatie:
+        qs = qs.filter(locatie__pk=locatie)
 
     # Verzoeken die ik zelf al lopen heb, zodat de knop kan omschakelen naar
     # "al aangevraagd" in plaats van dat je er twee stuurt.
@@ -68,6 +84,12 @@ def bibliotheek(request) -> HttpResponse:
         "aantal": qs.count(),
         "zoek": zoek,
         "gekozen_eigenaar": eigenaar,
+        "gekozen_locatie": locatie,
+        "locaties": (Locatie.objects
+                     .filter(blueprints__isnull=False)
+                     .annotate(n=Count("blueprints"))
+                     .order_by("naam")
+                     .distinct()),
         "eigenaren": (Blueprint.objects
                       .values("character__character_id", "character__character_name")
                       .annotate(n=Count("id"))

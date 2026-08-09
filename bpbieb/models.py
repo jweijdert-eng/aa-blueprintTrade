@@ -16,6 +16,33 @@ class General(models.Model):
         )
 
 
+class Locatie(models.Model):
+    """Waar een blueprint ligt. Eén keer opzoeken, daarna hergebruiken.
+
+    Een `location_id` kan drie dingen zijn: een NPC-station, een spelers-
+    structuur, of het item-id van een container of schip. Dat laatste is via
+    ESI niet op te lossen zonder de assets erbij te halen; die vallen terug op
+    de hangar-vlag.
+    """
+
+    STATION = "station"
+    STRUCTUUR = "structuur"
+    ANDERS = "anders"
+
+    id = models.BigIntegerField(primary_key=True)
+    naam = models.CharField(_("Naam"), max_length=200, blank=True)
+    soort = models.CharField(_("Soort"), max_length=16, default=ANDERS)
+    bijgewerkt = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("Locatie")
+        verbose_name_plural = _("Locaties")
+        ordering = ["naam"]
+
+    def __str__(self) -> str:
+        return self.naam or f"#{self.id}"
+
+
 class Blueprint(models.Model):
     """Eén blueprint uit de hangar van één character.
 
@@ -39,7 +66,11 @@ class Blueprint(models.Model):
     material_efficiency = models.PositiveSmallIntegerField(_("ME"), default=0)
     time_efficiency = models.PositiveSmallIntegerField(_("TE"), default=0)
     location_flag = models.CharField(_("Plek"), max_length=64, blank=True)
-    location_id = models.BigIntegerField(_("Locatie"), default=0)
+    location_id = models.BigIntegerField(_("Locatie-id"), default=0)
+    locatie = models.ForeignKey(
+        Locatie, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="blueprints", verbose_name=_("Locatie"),
+    )
     bijgewerkt = models.DateTimeField(_("Bijgewerkt"), auto_now=True)
 
     class Meta:
@@ -62,6 +93,23 @@ class Blueprint(models.Model):
     @property
     def runs_label(self) -> str:
         return "∞" if self.runs < 0 else str(self.runs)
+
+    @property
+    def plek(self) -> str:
+        """Waar het ligt, in mensentaal.
+
+        Zonder opgeloste naam valt het terug op de hangar-vlag: "Hangar" zegt
+        nog altijd meer dan een kaal item-id van een container.
+        """
+        if self.locatie and self.locatie.naam:
+            return self.locatie.naam
+        # Naamloze structuren toch uit elkaar houden. Zonder dit vallen ze
+        # allemaal samen onder "Hangar" en lijkt het één plek.
+        if self.locatie and self.locatie.soort == Locatie.STRUCTUUR:
+            return str(_("Structuur #%(id)s (geen toegang)")) % {"id": self.locatie_id}
+        if self.location_flag:
+            return self.location_flag.replace("Corp", "Corp ").replace("_", " ")
+        return str(_("Onbekende locatie"))
 
 
 class Verzoek(models.Model):

@@ -20,8 +20,17 @@
                 </option>
             {% endfor %}
         </select>
+        <select class="bp-invoer" name="locatie">
+            <option value="">{% translate "Alle locaties" %}</option>
+            {% for l in locaties %}
+                <option value="{{ l.pk }}"
+                        {% if gekozen_locatie == l.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ l }} ({{ l.n }})
+                </option>
+            {% endfor %}
+        </select>
         <button class="bp-knop" type="submit">{% translate "Filter" %}</button>
-        {% if zoek or gekozen_eigenaar %}
+        {% if zoek or gekozen_eigenaar or gekozen_locatie %}
             <a class="bp-knop bp-knop-leeg" href="{% url 'bpbieb:bibliotheek' %}">{% translate "Wis" %}</a>
         {% endif %}
     </form>
@@ -39,7 +48,19 @@
                 </tr>
             </thead>
             <tbody>
-                {% for b in blueprints %}
+                {% comment %}
+                    Gegroepeerd op waar het ligt: je zoekt meestal niet zomaar een
+                    blueprint, maar er eentje die je ook kunt ophalen. Groeperen kan
+                    alleen als de queryset op dezelfde sleutel gesorteerd is — dat
+                    doet de view.
+                {% endcomment %}
+                {% regroup blueprints by plek as per_plek %}
+                {% for groep in per_plek %}
+                    <tr class="bp-groep">
+                        <th colspan="6">{{ groep.grouper }}
+                            <span class="bp-dim">({{ groep.list|length }})</span></th>
+                    </tr>
+                {% for b in groep.list %}
                     <tr>
                         <td class="bp-naam">
                             <img alt="" class="bp-icoon"
@@ -77,6 +98,7 @@
                             {% endif %}
                         </td>
                     </tr>
+                {% endfor %}
                 {% endfor %}
             </tbody>
         </table>

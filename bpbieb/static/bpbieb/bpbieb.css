@@ -89,6 +89,13 @@
 }
 .bp-app .bp-tabel td { padding: .4rem .6rem; border-top: 1px solid var(--bp-border); vertical-align: middle; }
 .bp-app .bp-getal { text-align: right; font-variant-numeric: tabular-nums; }
+/* Kopregel per locatie: donkerder dan de rijen zodat de groepen uit elkaar
+   vallen zonder dat er lijnen bij hoeven. */
+.bp-app .bp-groep th {
+    background: var(--bp-surface-2); color: var(--bp-gold);
+    font-size: .82rem; font-weight: 700; text-align: left;
+    padding: .4rem .6rem; border-top: 1px solid var(--bp-border);
+}
 .bp-app .bp-naam { display: flex; align-items: center; gap: .45rem; }
 .bp-app .bp-icoon { width: 26px; height: 26px; border-radius: 4px; flex: none; }
 .bp-app .bp-actie { text-align: right; }

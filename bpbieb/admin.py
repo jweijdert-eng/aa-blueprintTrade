@@ -4,7 +4,14 @@ from django.contrib import admin
 from django.shortcuts import redirect
 from django.utils.translation import gettext_lazy as _
 
-from .models import Blueprint, Instellingen, Verzoek
+from .models import Blueprint, Instellingen, Locatie, Verzoek
+
+
+@admin.register(Locatie)
+class LocatieAdmin(admin.ModelAdmin):
+    list_display = ("naam", "id", "soort", "bijgewerkt")
+    list_filter = ("soort",)
+    search_fields = ("naam",)
 
 
 @admin.register(Blueprint)

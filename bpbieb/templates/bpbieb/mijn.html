@@ -44,6 +44,7 @@
                     <th class="bp-getal">{% translate "TE" %}</th>
                     <th class="bp-getal">{% translate "Runs" %}</th>
                     <th>{% translate "Character" %}</th>
+                    <th>{% translate "Waar" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -59,6 +60,7 @@
                         <td class="bp-getal">{{ b.time_efficiency }}%</td>
                         <td class="bp-getal">{{ b.runs_label }}</td>
                         <td>{{ b.character.character_name }}</td>
+                        <td class="bp-dim">{{ b.plek }}</td>
                     </tr>
                 {% endfor %}
             </tbody>

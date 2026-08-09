@@ -4,6 +4,7 @@ import logging
 
 from celery import shared_task
 
+from . import locaties
 from .esi import blueprints, gekoppelde_character_ids
 from .models import Blueprint
 
@@ -42,6 +43,11 @@ def ververs_character(character_id):
         logger.info("bpbieb: character %s staat niet in AA", character_id)
         return 0
 
+    # Locaties in één keer vooraf: dezelfde hangar komt bij tientallen
+    # blueprints terug, en per rij opzoeken zou dat allemaal losse calls maken.
+    bekende_locaties = locaties.resolve_veel(
+        (r.get("location_id") for r in rijen), character_id)
+
     gezien = []
     for rij in rijen:
         try:
@@ -61,6 +67,7 @@ def ververs_character(character_id):
                 "time_efficiency": rij.get("time_efficiency", 0),
                 "location_flag": rij.get("location_flag", "") or "",
                 "location_id": rij.get("location_id", 0) or 0,
+                "locatie": bekende_locaties.get(rij.get("location_id")),
             },
         )
         gezien.append(rij["item_id"])
