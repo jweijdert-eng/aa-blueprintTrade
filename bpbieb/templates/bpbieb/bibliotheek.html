@@ -1,0 +1,87 @@
+{% extends "bpbieb/base.html" %}
+{% load i18n %}
+
+{% block bp_title %}{% translate "Bibliotheek" %}{% endblock %}
+{% block bp_sub %}
+    {% blocktranslate with n=aantal s=soorten %}{{ n }} blueprints · {{ s }} verschillende soorten{% endblocktranslate %}
+    {% if not toont_kopieen %} · {% translate "alleen originelen" %}{% endif %}
+{% endblock %}
+
+{% block details %}
+    <form class="bp-filters" method="get">
+        <input class="bp-invoer" type="search" name="q" value="{{ zoek }}"
+               placeholder="{% translate 'Zoek op naam…' %}">
+        <select class="bp-invoer" name="eigenaar">
+            <option value="">{% translate "Alle eigenaren" %}</option>
+            {% for e in eigenaren %}
+                <option value="{{ e.character__character_id }}"
+                        {% if gekozen_eigenaar == e.character__character_id|stringformat:"s" %}selected{% endif %}>
+                    {{ e.character__character_name }} ({{ e.n }})
+                </option>
+            {% endfor %}
+        </select>
+        <button class="bp-knop" type="submit">{% translate "Filter" %}</button>
+        {% if zoek or gekozen_eigenaar %}
+            <a class="bp-knop bp-knop-leeg" href="{% url 'bpbieb:bibliotheek' %}">{% translate "Wis" %}</a>
+        {% endif %}
+    </form>
+
+    {% if blueprints %}
+        <table class="bp-tabel">
+            <thead>
+                <tr>
+                    <th>{% translate "Blueprint" %}</th>
+                    <th class="bp-getal">{% translate "ME" %}</th>
+                    <th class="bp-getal">{% translate "TE" %}</th>
+                    <th class="bp-getal">{% translate "Runs" %}</th>
+                    <th>{% translate "Eigenaar" %}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in blueprints %}
+                    <tr>
+                        <td class="bp-naam">
+                            <img alt="" class="bp-icoon"
+                                 src="https://images.evetech.net/types/{{ b.eve_type_id }}/bp?size=32">
+                            {{ b.eve_type.name }}
+                            {% if not b.is_origineel %}<span class="bp-chip">{% translate "kopie" %}</span>{% endif %}
+                        </td>
+                        <td class="bp-getal">{{ b.material_efficiency }}%</td>
+                        <td class="bp-getal">{{ b.time_efficiency }}%</td>
+                        <td class="bp-getal">{{ b.runs_label }}</td>
+                        <td>{{ b.character.character_name }}</td>
+                        <td class="bp-actie">
+                            {% if b.id in lopend %}
+                                <span class="bp-dim">{% translate "aangevraagd" %}</span>
+                            {% elif b.is_origineel %}
+                                {% comment %}
+                                    Uitklapbaar met <details>, geen JS: de velden voor runs en
+                                    toelichting horen niet in elke rij open te staan.
+                                {% endcomment %}
+                                <details class="bp-vraag">
+                                    <summary class="bp-knop bp-knop-klein">{% translate "Kopie vragen" %}</summary>
+                                    <form method="post" action="{% url 'bpbieb:aanvragen' b.id %}">
+                                        {% csrf_token %}
+                                        <label>{% translate "Aantal" %}
+                                            <input class="bp-invoer" type="number" name="aantal" value="1" min="1" max="100"></label>
+                                        <label>{% translate "Runs per kopie" %}
+                                            <input class="bp-invoer" type="number" name="runs" value="1" min="1" max="10000"></label>
+                                        <textarea class="bp-invoer" name="notitie" rows="2"
+                                                  placeholder="{% translate 'Waar heb je hem voor nodig?' %}"></textarea>
+                                        <button class="bp-knop" type="submit">{% translate "Versturen" %}</button>
+                                    </form>
+                                </details>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if aantal > 500 %}
+            <p class="bp-dim">{% blocktranslate with n=aantal %}Eerste 500 van {{ n }} getoond — zoek om te verfijnen.{% endblocktranslate %}</p>
+        {% endif %}
+    {% else %}
+        <p class="bp-leeg">{% translate "Nog niets in de bibliotheek. Zodra leden hun character koppelen verschijnen hun blueprints hier." %}</p>
+    {% endif %}
+{% endblock %}

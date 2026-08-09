@@ -1,0 +1,69 @@
+{% extends "bpbieb/base.html" %}
+{% load i18n %}
+
+{% block bp_title %}{% translate "Mijn blueprints" %}{% endblock %}
+{% block bp_sub %}
+    {% blocktranslate with n=aantal %}{{ n }} blueprints{% endblocktranslate %}
+    {% if laatst %} · {% blocktranslate with t=laatst %}bijgewerkt {{ t }}{% endblocktranslate %}{% endif %}
+{% endblock %}
+
+{% block details %}
+    <div class="bp-kaarten">
+        {% for r in per_character %}
+            <div class="bp-kaart {% if not r.gekoppeld %}is-los{% endif %}">
+                <img class="bp-portret" alt=""
+                     src="https://images.evetech.net/characters/{{ r.character.character_id }}/portrait?size=64">
+                <div>
+                    <div class="bp-kaart-naam">{{ r.character.character_name }}</div>
+                    <div class="bp-dim">
+                        {% if r.gekoppeld %}
+                            {% blocktranslate with n=r.aantal %}{{ n }} blueprints{% endblocktranslate %}
+                        {% else %}
+                            {% translate "niet gekoppeld" %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="bp-knoppen">
+        <a class="bp-knop" href="{% url 'bpbieb:koppelen' %}">{% translate "Character koppelen" %}</a>
+        <form method="post" action="{% url 'bpbieb:verversen' %}">
+            {% csrf_token %}
+            <button class="bp-knop bp-knop-leeg" type="submit">{% translate "Nu ophalen" %}</button>
+        </form>
+    </div>
+
+    {% if blueprints %}
+        <table class="bp-tabel">
+            <thead>
+                <tr>
+                    <th>{% translate "Blueprint" %}</th>
+                    <th class="bp-getal">{% translate "ME" %}</th>
+                    <th class="bp-getal">{% translate "TE" %}</th>
+                    <th class="bp-getal">{% translate "Runs" %}</th>
+                    <th>{% translate "Character" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in blueprints %}
+                    <tr>
+                        <td class="bp-naam">
+                            <img alt="" class="bp-icoon"
+                                 src="https://images.evetech.net/types/{{ b.eve_type_id }}/bp?size=32">
+                            {{ b.eve_type.name }}
+                            {% if not b.is_origineel %}<span class="bp-chip">{% translate "kopie" %}</span>{% endif %}
+                        </td>
+                        <td class="bp-getal">{{ b.material_efficiency }}%</td>
+                        <td class="bp-getal">{{ b.time_efficiency }}%</td>
+                        <td class="bp-getal">{{ b.runs_label }}</td>
+                        <td>{{ b.character.character_name }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="bp-leeg">{% translate "Nog niets opgehaald. Koppel een character en klik op 'Nu ophalen'." %}</p>
+    {% endif %}
+{% endblock %}

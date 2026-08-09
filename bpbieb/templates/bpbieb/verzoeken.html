@@ -1,0 +1,113 @@
+{% extends "bpbieb/base.html" %}
+{% load i18n %}
+
+{% block bp_title %}{% translate "Verzoeken" %}{% endblock %}
+{% block bp_sub %}{% translate "Wat aan jou gevraagd is, en wat jij zelf vroeg" %}{% endblock %}
+
+{% block details %}
+    <h2 class="bp-kop">{% translate "Aan mij gevraagd" %}</h2>
+    {% if aan_mij %}
+        <table class="bp-tabel">
+            <thead>
+                <tr>
+                    <th>{% translate "Blueprint" %}</th>
+                    <th>{% translate "Van" %}</th>
+                    <th>{% translate "Aanvrager" %}</th>
+                    <th class="bp-getal">{% translate "Aantal" %}</th>
+                    <th class="bp-getal">{% translate "Runs" %}</th>
+                    <th>{% translate "Status" %}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in aan_mij %}
+                    <tr class="bp-status-{{ v.status }}">
+                        <td class="bp-naam">
+                            <img alt="" class="bp-icoon"
+                                 src="https://images.evetech.net/types/{{ v.eve_type_id }}/bp?size=32">
+                            {{ v.eve_type.name }}
+                        </td>
+                        <td>{{ v.eigenaar.character_name }}</td>
+                        <td>{{ v.aanvrager.profile.main_character|default:v.aanvrager }}</td>
+                        <td class="bp-getal">{{ v.aantal }}</td>
+                        <td class="bp-getal">{{ v.runs }}</td>
+                        <td><span class="bp-chip bp-chip-{{ v.status }}">{{ v.get_status_display }}</span></td>
+                        <td class="bp-actie">
+                            {% if v.status == 'open' %}
+                                <details class="bp-vraag">
+                                    <summary class="bp-knop bp-knop-klein">{% translate "Afhandelen" %}</summary>
+                                    <div class="bp-afhandel">
+                                        {% if v.notitie %}<p class="bp-dim">“{{ v.notitie }}”</p>{% endif %}
+                                        <form method="post" action="{% url 'bpbieb:afhandelen' v.id 'goedkeuren' %}">
+                                            {% csrf_token %}
+                                            <input class="bp-invoer" type="text" name="reactie"
+                                                   placeholder="{% translate 'Reactie (optioneel)' %}">
+                                            <button class="bp-knop bp-knop-ja" type="submit">{% translate "Goedkeuren" %}</button>
+                                        </form>
+                                        <form method="post" action="{% url 'bpbieb:afhandelen' v.id 'afwijzen' %}">
+                                            {% csrf_token %}
+                                            <button class="bp-knop bp-knop-nee" type="submit">{% translate "Afwijzen" %}</button>
+                                        </form>
+                                    </div>
+                                </details>
+                            {% elif v.status == 'goedgekeurd' %}
+                                <form method="post" action="{% url 'bpbieb:afhandelen' v.id 'geleverd' %}">
+                                    {% csrf_token %}
+                                    <button class="bp-knop bp-knop-klein" type="submit">{% translate "Geleverd" %}</button>
+                                </form>
+                            {% elif v.reactie %}
+                                <span class="bp-dim">“{{ v.reactie }}”</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="bp-leeg">{% translate "Niemand heeft iets aan je gevraagd." %}</p>
+    {% endif %}
+
+    <h2 class="bp-kop">{% translate "Door mij gevraagd" %}</h2>
+    {% if door_mij %}
+        <table class="bp-tabel">
+            <thead>
+                <tr>
+                    <th>{% translate "Blueprint" %}</th>
+                    <th>{% translate "Eigenaar" %}</th>
+                    <th class="bp-getal">{% translate "Aantal" %}</th>
+                    <th class="bp-getal">{% translate "Runs" %}</th>
+                    <th>{% translate "Status" %}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in door_mij %}
+                    <tr class="bp-status-{{ v.status }}">
+                        <td class="bp-naam">
+                            <img alt="" class="bp-icoon"
+                                 src="https://images.evetech.net/types/{{ v.eve_type_id }}/bp?size=32">
+                            {{ v.eve_type.name }}
+                        </td>
+                        <td>{{ v.eigenaar.character_name }}</td>
+                        <td class="bp-getal">{{ v.aantal }}</td>
+                        <td class="bp-getal">{{ v.runs }}</td>
+                        <td>
+                            <span class="bp-chip bp-chip-{{ v.status }}">{{ v.get_status_display }}</span>
+                            {% if v.reactie %}<span class="bp-dim"> “{{ v.reactie }}”</span>{% endif %}
+                        </td>
+                        <td class="bp-actie">
+                            {% if v.is_lopend %}
+                                <form method="post" action="{% url 'bpbieb:intrekken' v.id %}">
+                                    {% csrf_token %}
+                                    <button class="bp-knop bp-knop-leeg bp-knop-klein" type="submit">{% translate "Intrekken" %}</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="bp-leeg">{% translate "Je hebt nog niets aangevraagd." %}</p>
+    {% endif %}
+{% endblock %}

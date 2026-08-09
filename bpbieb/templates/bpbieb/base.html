@@ -1,0 +1,53 @@
+{% extends 'allianceauth/base-bs5.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block page_title %}{% translate "Blueprint Bibliotheek" %}{% endblock %}
+{% block header_nav_brand %}{% translate "Blueprint Bibliotheek" %}{% endblock header_nav_brand %}
+
+{% block extra_css %}
+    {# ?v=versie: anders serveert de browser na een update z'n oude gecachte CSS. #}
+    <link rel="stylesheet" href="{% static 'bpbieb/bpbieb.css' %}?v={{ versie }}">
+{% endblock extra_css %}
+
+{% block content %}
+    <div class="bp-app">
+
+        <div class="bp-hero">
+            {# Een blueprint-type heeft /bp nodig; /icon geeft er 400 op. #}
+            <img class="bp-hero-icon" alt=""
+                 src="https://images.evetech.net/types/1002/bp?size=64">
+            <div>
+                <h1 class="bp-hero-title">{% block bp_title %}{% translate "Blueprints" %}{% endblock %}</h1>
+                <div class="bp-hero-sub">{% block bp_sub %}{% endblock %}</div>
+            </div>
+        </div>
+
+        <div class="bp-tabs">
+            <a class="bp-tab {% if actief == 'bibliotheek' %}is-actief{% endif %}"
+               href="{% url 'bpbieb:bibliotheek' %}">{% translate "Bibliotheek" %}</a>
+            <a class="bp-tab {% if actief == 'mijn' %}is-actief{% endif %}"
+               href="{% url 'bpbieb:mijn' %}">{% translate "Mijn blueprints" %}</a>
+            <a class="bp-tab {% if actief == 'verzoeken' %}is-actief{% endif %}"
+               href="{% url 'bpbieb:verzoeken' %}">
+                {% translate "Verzoeken" %}
+                {% if te_doen %}<span class="bp-badge">{{ te_doen }}</span>{% endif %}
+            </a>
+        </div>
+
+        {% if not heeft_token %}
+            <div class="bp-melding">
+                {% translate "Je hebt nog geen character gekoppeld, dus jouw blueprints staan er nog niet bij." %}
+                <a class="bp-knop bp-knop-klein" href="{% url 'bpbieb:koppelen' %}">{% translate "Koppelen" %}</a>
+            </div>
+        {% endif %}
+
+        {% if messages %}
+            {% for bericht in messages %}
+                <div class="bp-melding is-{{ bericht.tags }}">{{ bericht }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% block details %}{% endblock %}
+    </div>
+{% endblock %}
