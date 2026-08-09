@@ -1,9 +1,9 @@
-"""Blueprint Bibliotheek — wie heeft welke blueprint, en mag ik er een kopie van?
+﻿"""Blueprint Bibliotheek â€” wie heeft welke blueprint, en mag ik er een kopie van?
 
 Verzamelt de persoonlijke blueprints van alle leden die hun character koppelen,
-zet ze in één doorzoekbare lijst, en laat leden bij de eigenaar een kopie
+zet ze in Ã©Ã©n doorzoekbare lijst, en laat leden bij de eigenaar een kopie
 aanvragen.
 """
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __title__ = "Blueprint Bibliotheek"

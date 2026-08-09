@@ -19,6 +19,10 @@ SCOPE = "esi-characters.read_blueprints.v1"
 # herkoppeling afdwingen is het niet waard. Bijna elk account heeft dit token al
 # van een andere plugin liggen — dan gebruiken we dat.
 STRUCTURES_SCOPE = "esi-universe.read_structures.v1"
+# Ook niet gevraagd bij het koppelen. Nodig om te zien dat een location_id een
+# container of schip is in plaats van een structuur — die ids zitten in
+# hetzelfde bereik en zijn anders niet uit elkaar te houden.
+ASSETS_SCOPE = "esi-assets.read_assets.v1"
 
 RETRY_STATUS = {420, 429, 500, 502, 503, 504}
 MAX_TRIES = 4
@@ -63,12 +67,12 @@ def _request(path, token, params=None):
     return None, {}
 
 
-def token_for(character_id):
-    """Een geldig blueprint-token van dít character, of None."""
+def token_for(character_id, scope=SCOPE):
+    """Een geldig token van dít character met deze scope, of None."""
     from esi.models import Token
 
     for token in (Token.objects
-                  .filter(character_id=character_id, scopes__name=SCOPE)
+                  .filter(character_id=character_id, scopes__name=scope)
                   .order_by("-created")):
         try:
             return token.valid_access_token()
@@ -117,6 +121,66 @@ def blueprints(character_id):
         rijen.extend(blok)
 
     return rijen
+
+
+def assets(character_id):
+    """Alle assets van dit character, of None als de scope ontbreekt.
+
+    Hieruit blijkt of een `location_id` een container of schip is: staat het id
+    in deze lijst, dan is het een spullenbak van dit character en geen station
+    of structuur.
+    """
+    token = token_for(character_id, ASSETS_SCOPE)
+    if not token:
+        return None
+
+    pad = f"/characters/{character_id}/assets/"
+    eerste, headers = _request(pad, token, {"page": 1})
+    if eerste is None:
+        return None
+
+    rijen = list(eerste)
+    try:
+        paginas = int(headers.get("X-Pages") or 1)
+    except (TypeError, ValueError):
+        paginas = 1
+    for p in range(2, min(paginas, 20) + 1):
+        blok, _h = _request(pad, token, {"page": p})
+        if not blok:
+            break
+        rijen.extend(blok)
+    return rijen
+
+
+def asset_namen(character_id, item_ids):
+    """De namen die de speler zelf aan containers en schepen gaf.
+
+    POST, want het is een lijst ids. Naamloze containers geven "None" terug —
+    dan is de typenaam ("Station Container") bruikbaarder.
+    """
+    token = token_for(character_id, ASSETS_SCOPE)
+    ids = [int(i) for i in item_ids]
+    if not token or not ids:
+        return {}
+
+    uit = {}
+    for start in range(0, len(ids), 1000):        # ESI neemt er maximaal 1000
+        blok = ids[start:start + 1000]
+        try:
+            r = _session.post(f"{ESI}/characters/{character_id}/assets/names/",
+                              headers={**UA, "Authorization": f"Bearer {token}"},
+                              params={"datasource": "tranquility"},
+                              json=blok, timeout=20)
+            if r.status_code != 200:
+                logger.info("bpbieb: assets/names gaf %s", r.status_code)
+                continue
+            for rij in r.json():
+                naam = (rij.get("name") or "").strip()
+                if naam and naam != "None":
+                    uit[int(rij["item_id"])] = naam
+        except (requests.RequestException, ValueError) as fout:
+            logger.info("bpbieb: assets/names mislukt: %s", fout)
+    return uit
 
 
 def _publiek(path):
