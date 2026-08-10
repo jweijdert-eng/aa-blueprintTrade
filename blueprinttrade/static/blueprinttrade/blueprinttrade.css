@@ -102,6 +102,35 @@
 .bp-app .bp-dim { color: var(--bp-dim); font-size: .8rem; }
 .bp-app .bp-leeg { color: var(--bp-dim); font-size: .85rem; padding: .8rem 0; }
 
+/* ── ME/TE-meters ─────────────────────────────────────────────────────── */
+/* De balk is geschaald op het maximum van het spel (ME 10, TE 20), dus vol =
+   helemaal onderzocht. Het getal blijft erbij: 8 en 9 zijn op een balkje niet
+   uit elkaar te houden. */
+.bp-app .bp-meter { display: flex; align-items: center; gap: .5rem; }
+.bp-app .bp-balk {
+    flex: 1 1 auto; min-width: 45px; max-width: 110px; height: 4px;
+    border-radius: 2px; background: rgba(128, 128, 128, .18); overflow: hidden;
+}
+.bp-app .bp-balk-vul {
+    display: block; height: 100%; border-radius: 2px;
+    background: var(--bp-green);
+}
+.bp-app .bp-meter-getal {
+    flex: none; width: 2.6rem; text-align: right;
+    font-variant-numeric: tabular-nums; color: var(--bp-dim);
+}
+
+/* ── BPO / BPC ────────────────────────────────────────────────────────── */
+.bp-app .bp-soort {
+    display: inline-block; padding: .05rem .4rem; border-radius: 4px;
+    font-size: .7rem; font-weight: 700; letter-spacing: .03em;
+    border: 1px solid currentColor;
+}
+/* Goud voor het origineel, blauw voor de kopie: het origineel is wat telt in
+   de bibliotheek, dus dat mag de opvallende kleur hebben. */
+.bp-app .bp-soort.is-bpo { color: var(--bp-gold); }
+.bp-app .bp-soort.is-bpc { color: var(--bp-blue); }
+
 /* ── Chips ────────────────────────────────────────────────────────────── */
 .bp-app .bp-chip {
     display: inline-block; padding: .05rem .4rem; border-radius: 999px;

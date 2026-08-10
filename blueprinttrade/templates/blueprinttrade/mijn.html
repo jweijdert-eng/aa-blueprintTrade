@@ -40,8 +40,9 @@
             <thead>
                 <tr>
                     <th>{% translate "Blueprint" %}</th>
-                    <th class="bp-getal">{% translate "ME" %}</th>
-                    <th class="bp-getal">{% translate "TE" %}</th>
+                    <th>{% translate "Soort" %}</th>
+                    <th>{% translate "ME" %}</th>
+                    <th>{% translate "TE" %}</th>
                     <th class="bp-getal">{% translate "Runs" %}</th>
                     <th>{% translate "Character" %}</th>
                     <th>{% translate "Waar" %}</th>
@@ -54,10 +55,23 @@
                             <img alt="" class="bp-icoon"
                                  src="https://images.evetech.net/types/{{ b.eve_type_id }}/bp?size=32">
                             {{ b.eve_type.name }}
-                            {% if not b.is_origineel %}<span class="bp-chip">{% translate "kopie" %}</span>{% endif %}
                         </td>
-                        <td class="bp-getal">{{ b.material_efficiency }}%</td>
-                        <td class="bp-getal">{{ b.time_efficiency }}%</td>
+                        <td>
+                            <span class="bp-soort {% if b.is_origineel %}is-bpo{% else %}is-bpc{% endif %}">
+                                {{ b.soort_label }}</span>
+                        </td>
+                        <td>
+                            <div class="bp-meter">
+                                <span class="bp-balk"><span class="bp-balk-vul" style="width: {{ b.me_deel }}%"></span></span>
+                                <span class="bp-meter-getal">{{ b.material_efficiency }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="bp-meter">
+                                <span class="bp-balk"><span class="bp-balk-vul" style="width: {{ b.te_deel }}%"></span></span>
+                                <span class="bp-meter-getal">{{ b.time_efficiency }}%</span>
+                            </div>
+                        </td>
                         <td class="bp-getal">{{ b.runs_label }}</td>
                         <td>{{ b.character.character_name }}</td>
                         <td class="bp-dim">{{ b.plek }}</td>

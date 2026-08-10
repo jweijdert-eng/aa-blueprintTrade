@@ -95,6 +95,21 @@ class Blueprint(models.Model):
         return "∞" if self.runs < 0 else str(self.runs)
 
     @property
+    def soort_label(self) -> str:
+        return "BPO" if self.is_origineel else "BPC"
+
+    # De balkjes in de tabel worden afgezet tegen het maximum van het spel —
+    # ME gaat tot 10, TE tot 20. Een volle balk betekent dus "helemaal
+    # onderzocht"; op 100 schalen zou ME 10 een streepje van niets geven.
+    @property
+    def me_deel(self) -> int:
+        return min(100, round(self.material_efficiency / 10 * 100))
+
+    @property
+    def te_deel(self) -> int:
+        return min(100, round(self.time_efficiency / 20 * 100))
+
+    @property
     def plek(self) -> str:
         """Waar het ligt, in mensentaal.
 

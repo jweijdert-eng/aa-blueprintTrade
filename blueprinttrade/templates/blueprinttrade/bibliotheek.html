@@ -40,8 +40,9 @@
             <thead>
                 <tr>
                     <th>{% translate "Blueprint" %}</th>
-                    <th class="bp-getal">{% translate "ME" %}</th>
-                    <th class="bp-getal">{% translate "TE" %}</th>
+                    <th>{% translate "Soort" %}</th>
+                    <th>{% translate "ME" %}</th>
+                    <th>{% translate "TE" %}</th>
                     <th class="bp-getal">{% translate "Runs" %}</th>
                     <th>{% translate "Eigenaar" %}</th>
                     <th></th>
@@ -57,7 +58,7 @@
                 {% regroup blueprints by plek as per_plek %}
                 {% for groep in per_plek %}
                     <tr class="bp-groep">
-                        <th colspan="6">{{ groep.grouper }}
+                        <th colspan="7">{{ groep.grouper }}
                             <span class="bp-dim">({{ groep.list|length }})</span></th>
                     </tr>
                 {% for b in groep.list %}
@@ -66,10 +67,28 @@
                             <img alt="" class="bp-icoon"
                                  src="https://images.evetech.net/types/{{ b.eve_type_id }}/bp?size=32">
                             {{ b.eve_type.name }}
-                            {% if not b.is_origineel %}<span class="bp-chip">{% translate "kopie" %}</span>{% endif %}
                         </td>
-                        <td class="bp-getal">{{ b.material_efficiency }}%</td>
-                        <td class="bp-getal">{{ b.time_efficiency }}%</td>
+                        <td>
+                            <span class="bp-soort {% if b.is_origineel %}is-bpo{% else %}is-bpc{% endif %}">
+                                {{ b.soort_label }}</span>
+                        </td>
+                        {% comment %}
+                            Balk plus getal: de balk laat in één oogopslag zien hoe ver
+                            het onderzoek is, het getal blijft nodig omdat 8 en 9 op
+                            een balkje van honderd pixels niet te onderscheiden zijn.
+                        {% endcomment %}
+                        <td>
+                            <div class="bp-meter">
+                                <span class="bp-balk"><span class="bp-balk-vul" style="width: {{ b.me_deel }}%"></span></span>
+                                <span class="bp-meter-getal">{{ b.material_efficiency }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="bp-meter">
+                                <span class="bp-balk"><span class="bp-balk-vul" style="width: {{ b.te_deel }}%"></span></span>
+                                <span class="bp-meter-getal">{{ b.time_efficiency }}%</span>
+                            </div>
+                        </td>
                         <td class="bp-getal">{{ b.runs_label }}</td>
                         <td>{{ b.character.character_name }}</td>
                         <td class="bp-actie">
