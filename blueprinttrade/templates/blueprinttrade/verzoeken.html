@@ -27,8 +27,27 @@
                                  src="https://images.evetech.net/types/{{ v.eve_type_id }}/bp?size=32">
                             {{ v.eve_type.name }}
                         </td>
-                        <td>{{ v.eigenaar.character_name }}</td>
-                        <td>{{ v.aanvrager.profile.main_character|default:v.aanvrager }}</td>
+                        <td>
+                            <span class="bp-persoon">
+                                <img alt="" class="bp-portret-klein"
+                                     src="https://images.evetech.net/characters/{{ v.eigenaar.character_id }}/portrait?size=32">
+                                {{ v.eigenaar.character_name }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="bp-persoon">
+                                {% comment %}
+                                    Een aanvrager is een AA-gebruiker, geen character. Heeft hij
+                                    een main, dan pakken we dat portret; zo niet dan alleen de
+                                    naam — een portret-URL zonder id geeft een gebroken plaatje.
+                                {% endcomment %}
+                                {% if v.aanvrager.profile.main_character %}
+                                    <img alt="" class="bp-portret-klein"
+                                         src="https://images.evetech.net/characters/{{ v.aanvrager.profile.main_character.character_id }}/portrait?size=32">
+                                {% endif %}
+                                {{ v.aanvrager.profile.main_character|default:v.aanvrager }}
+                            </span>
+                        </td>
                         <td class="bp-getal">{{ v.aantal }}</td>
                         <td class="bp-getal">{{ v.runs }}</td>
                         <td><span class="bp-chip bp-chip-{{ v.status }}">{{ v.get_status_display }}</span></td>
@@ -88,7 +107,13 @@
                                  src="https://images.evetech.net/types/{{ v.eve_type_id }}/bp?size=32">
                             {{ v.eve_type.name }}
                         </td>
-                        <td>{{ v.eigenaar.character_name }}</td>
+                        <td>
+                            <span class="bp-persoon">
+                                <img alt="" class="bp-portret-klein"
+                                     src="https://images.evetech.net/characters/{{ v.eigenaar.character_id }}/portrait?size=32">
+                                {{ v.eigenaar.character_name }}
+                            </span>
+                        </td>
                         <td class="bp-getal">{{ v.aantal }}</td>
                         <td class="bp-getal">{{ v.runs }}</td>
                         <td>

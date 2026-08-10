@@ -73,7 +73,13 @@
                             </div>
                         </td>
                         <td class="bp-getal">{{ b.runs_label }}</td>
-                        <td>{{ b.character.character_name }}</td>
+                        <td>
+                            <span class="bp-persoon">
+                                <img alt="" class="bp-portret-klein"
+                                     src="https://images.evetech.net/characters/{{ b.character.character_id }}/portrait?size=32">
+                                {{ b.character.character_name }}
+                            </span>
+                        </td>
                         <td class="bp-dim">{{ b.plek }}</td>
                     </tr>
                 {% endfor %}

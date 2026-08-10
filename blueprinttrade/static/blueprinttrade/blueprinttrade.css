@@ -102,6 +102,15 @@
 .bp-app .bp-dim { color: var(--bp-dim); font-size: .8rem; }
 .bp-app .bp-leeg { color: var(--bp-dim); font-size: .85rem; padding: .8rem 0; }
 
+/* ── Personen ─────────────────────────────────────────────────────────── */
+/* Rond, terwijl de blueprint-iconen vierkant zijn: zo zie je aan de vorm al
+   of er een mens of een ding staat. */
+.bp-app .bp-persoon { display: inline-flex; align-items: center; gap: .4rem; }
+.bp-app .bp-portret-klein {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    background: var(--bp-surface-2);
+}
+
 /* ── ME/TE-meters ─────────────────────────────────────────────────────── */
 /* De balk is geschaald op het maximum van het spel (ME 10, TE 20), dus vol =
    helemaal onderzocht. Het getal blijft erbij: 8 en 9 zijn op een balkje niet
