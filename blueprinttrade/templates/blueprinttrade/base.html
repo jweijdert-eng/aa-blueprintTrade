@@ -7,7 +7,7 @@
 
 {% block extra_css %}
     {# ?v=versie: anders serveert de browser na een update z'n oude gecachte CSS. #}
-    <link rel="stylesheet" href="{% static 'bpbieb/bpbieb.css' %}?v={{ versie }}">
+    <link rel="stylesheet" href="{% static 'blueprinttrade/blueprinttrade.css' %}?v={{ versie }}">
 {% endblock extra_css %}
 
 {% block content %}
@@ -25,11 +25,11 @@
 
         <div class="bp-tabs">
             <a class="bp-tab {% if actief == 'bibliotheek' %}is-actief{% endif %}"
-               href="{% url 'bpbieb:bibliotheek' %}">{% translate "Bibliotheek" %}</a>
+               href="{% url 'blueprinttrade:bibliotheek' %}">{% translate "Bibliotheek" %}</a>
             <a class="bp-tab {% if actief == 'mijn' %}is-actief{% endif %}"
-               href="{% url 'bpbieb:mijn' %}">{% translate "Mijn blueprints" %}</a>
+               href="{% url 'blueprinttrade:mijn' %}">{% translate "Mijn blueprints" %}</a>
             <a class="bp-tab {% if actief == 'verzoeken' %}is-actief{% endif %}"
-               href="{% url 'bpbieb:verzoeken' %}">
+               href="{% url 'blueprinttrade:verzoeken' %}">
                 {% translate "Verzoeken" %}
                 {% if te_doen %}<span class="bp-badge">{{ te_doen }}</span>{% endif %}
             </a>
@@ -38,7 +38,7 @@
         {% if not heeft_token %}
             <div class="bp-melding">
                 {% translate "Je hebt nog geen character gekoppeld, dus jouw blueprints staan er nog niet bij." %}
-                <a class="bp-knop bp-knop-klein" href="{% url 'bpbieb:koppelen' %}">{% translate "Koppelen" %}</a>
+                <a class="bp-knop bp-knop-klein" href="{% url 'blueprinttrade:koppelen' %}">{% translate "Koppelen" %}</a>
             </div>
         {% endif %}
 

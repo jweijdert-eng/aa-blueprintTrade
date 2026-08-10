@@ -1,4 +1,4 @@
-{% extends "bpbieb/base.html" %}
+{% extends "blueprinttrade/base.html" %}
 {% load i18n %}
 
 {% block bp_title %}{% translate "Bibliotheek" %}{% endblock %}
@@ -31,7 +31,7 @@
         </select>
         <button class="bp-knop" type="submit">{% translate "Filter" %}</button>
         {% if zoek or gekozen_eigenaar or gekozen_locatie %}
-            <a class="bp-knop bp-knop-leeg" href="{% url 'bpbieb:bibliotheek' %}">{% translate "Wis" %}</a>
+            <a class="bp-knop bp-knop-leeg" href="{% url 'blueprinttrade:bibliotheek' %}">{% translate "Wis" %}</a>
         {% endif %}
     </form>
 
@@ -84,7 +84,7 @@
                                 {% endcomment %}
                                 <details class="bp-vraag">
                                     <summary class="bp-knop bp-knop-klein">{% translate "Kopie vragen" %}</summary>
-                                    <form method="post" action="{% url 'bpbieb:aanvragen' b.id %}">
+                                    <form method="post" action="{% url 'blueprinttrade:aanvragen' b.id %}">
                                         {% csrf_token %}
                                         <label>{% translate "Aantal" %}
                                             <input class="bp-invoer" type="number" name="aantal" value="1" min="1" max="100"></label>

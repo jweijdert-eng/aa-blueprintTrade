@@ -23,17 +23,17 @@ terug. Het menu-item toont een badge met het aantal aanvragen dat op jou wacht.
 ## Installeren
 
 ```bash
-pip install git+https://github.com/jweijdert-eng/aa-bpbieb.git
+pip install git+https://github.com/jweijdert-eng/aa-blueprintTrade.git
 ```
 
 In `myauth/settings/local.py`:
 
 ```python
-INSTALLED_APPS += ["bpbieb"]
+INSTALLED_APPS += ["blueprinttrade"]
 
 # Elke drie uur alle gekoppelde characters ophalen.
-CELERYBEAT_SCHEDULE["bpbieb_ververs_alles"] = {
-    "task": "bpbieb.tasks.ververs_alles",
+CELERYBEAT_SCHEDULE["blueprinttrade_ververs_alles"] = {
+    "task": "blueprinttrade.tasks.ververs_alles",
     "schedule": 10800,
 }
 ```
@@ -41,7 +41,7 @@ CELERYBEAT_SCHEDULE["bpbieb_ververs_alles"] = {
 Daarna:
 
 ```bash
-python manage.py migrate bpbieb
+python manage.py migrate blueprinttrade
 python manage.py collectstatic --noinput
 ```
 
@@ -49,7 +49,7 @@ en de webserver plus de Celery-worker herstarten.
 
 ## Rechten en scopes
 
-Eén permissie: `bpbieb.basic_access` — de bibliotheek zien en kopieën aanvragen. Geef die aan de
+Eén permissie: `blueprinttrade.basic_access` — de bibliotheek zien en kopieën aanvragen. Geef die aan de
 state of groep die er bij mag.
 
 Eén scope: `esi-characters.read_blueprints.v1`. Leden koppelen zelf via de knop op *Mijn blueprints*;

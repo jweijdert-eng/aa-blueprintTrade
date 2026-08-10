@@ -35,7 +35,7 @@ def _basis(request, actief):
 
 
 @login_required
-@permission_required("bpbieb.basic_access")
+@permission_required("blueprinttrade.basic_access")
 def bibliotheek(request) -> HttpResponse:
     """Alle blueprints van alle leden, doorzoekbaar."""
     instellingen = Instellingen.load()
@@ -100,11 +100,11 @@ def bibliotheek(request) -> HttpResponse:
         "lopend": lopend,
         "toont_kopieen": instellingen.toon_kopieen,
     })
-    return render(request, "bpbieb/bibliotheek.html", ctx)
+    return render(request, "blueprinttrade/bibliotheek.html", ctx)
 
 
 @login_required
-@permission_required("bpbieb.basic_access")
+@permission_required("blueprinttrade.basic_access")
 def mijn(request) -> HttpResponse:
     """Je eigen blueprints, en de knop om te koppelen of te verversen."""
     ids = [c.character_id for c in esi.characters(request.user)]
@@ -127,11 +127,11 @@ def mijn(request) -> HttpResponse:
             for c in esi.characters(request.user)
         ],
     })
-    return render(request, "bpbieb/mijn.html", ctx)
+    return render(request, "blueprinttrade/mijn.html", ctx)
 
 
 @login_required
-@permission_required("bpbieb.basic_access")
+@permission_required("blueprinttrade.basic_access")
 def verzoeken(request) -> HttpResponse:
     """Twee lijsten: wat jij vroeg, en wat er aan jou gevraagd is."""
     ids = [c.character_id for c in esi.characters(request.user)]
@@ -145,11 +145,11 @@ def verzoeken(request) -> HttpResponse:
                      .filter(aanvrager=request.user)
                      .select_related("eve_type", "eigenaar")),
     })
-    return render(request, "bpbieb/verzoeken.html", ctx)
+    return render(request, "blueprinttrade/verzoeken.html", ctx)
 
 
 @login_required
-@permission_required("bpbieb.basic_access")
+@permission_required("blueprinttrade.basic_access")
 @require_POST
 def aanvragen(request, blueprint_id: int) -> HttpResponse:
     """Een kopie aanvragen bij de eigenaar."""
@@ -158,16 +158,16 @@ def aanvragen(request, blueprint_id: int) -> HttpResponse:
 
     if not blueprint.is_origineel:
         messages.error(request, _("Van een kopie kun je geen kopie laten trekken."))
-        return redirect("bpbieb:bibliotheek")
+        return redirect("blueprinttrade:bibliotheek")
 
     if blueprint.character.character_id in [c.character_id for c in esi.characters(request.user)]:
         messages.info(request, _("Die is van jezelf."))
-        return redirect("bpbieb:bibliotheek")
+        return redirect("blueprinttrade:bibliotheek")
 
     if Verzoek.objects.filter(blueprint=blueprint, aanvrager=request.user,
                               status__in=Verzoek.LOPEND).exists():
         messages.info(request, _("Je hebt hier al een aanvraag voor lopen."))
-        return redirect("bpbieb:verzoeken")
+        return redirect("blueprinttrade:verzoeken")
 
     verzoek = Verzoek.objects.create(
         blueprint=blueprint,
@@ -181,11 +181,11 @@ def aanvragen(request, blueprint_id: int) -> HttpResponse:
     meldingen.nieuw_verzoek(verzoek)
     messages.success(request, _("Aanvraag verstuurd naar %(naam)s.")
                      % {"naam": blueprint.character.character_name})
-    return redirect("bpbieb:verzoeken")
+    return redirect("blueprinttrade:verzoeken")
 
 
 @login_required
-@permission_required("bpbieb.basic_access")
+@permission_required("blueprinttrade.basic_access")
 @require_POST
 def afhandelen(request, verzoek_id: int, actie: str) -> HttpResponse:
     """Goedkeuren, afwijzen of afmelden — alleen door de eigenaar."""
@@ -197,7 +197,7 @@ def afhandelen(request, verzoek_id: int, actie: str) -> HttpResponse:
 
     if actie not in toegestaan or not verzoek.mag_afhandelen(request.user):
         messages.error(request, _("Dat mag je niet."))
-        return redirect("bpbieb:verzoeken")
+        return redirect("blueprinttrade:verzoeken")
 
     verzoek.status = toegestaan[actie]
     verzoek.reactie = (request.POST.get("reactie") or "").strip()[:2000]
@@ -205,11 +205,11 @@ def afhandelen(request, verzoek_id: int, actie: str) -> HttpResponse:
     verzoek.save()
     meldingen.status_gewijzigd(verzoek)
     messages.success(request, _("Aanvraag %(status)s.") % {"status": verzoek.get_status_display().lower()})
-    return redirect("bpbieb:verzoeken")
+    return redirect("blueprinttrade:verzoeken")
 
 
 @login_required
-@permission_required("bpbieb.basic_access")
+@permission_required("blueprinttrade.basic_access")
 @require_POST
 def intrekken(request, verzoek_id: int) -> HttpResponse:
     """Je eigen aanvraag terugtrekken."""
@@ -218,11 +218,11 @@ def intrekken(request, verzoek_id: int) -> HttpResponse:
         verzoek.status = Verzoek.INGETROKKEN
         verzoek.afgehandeld = timezone.now()
         verzoek.save()
-    return redirect("bpbieb:verzoeken")
+    return redirect("blueprinttrade:verzoeken")
 
 
 @login_required
-@permission_required("bpbieb.basic_access")
+@permission_required("blueprinttrade.basic_access")
 @require_POST
 def verversen(request) -> HttpResponse:
     """Nu ophalen in plaats van wachten op de periodieke taak."""
@@ -236,15 +236,15 @@ def verversen(request) -> HttpResponse:
         messages.success(request, _("%(n)s character(s) opnieuw opgehaald.") % {"n": aantal})
     else:
         messages.warning(request, _("Nog geen enkel character gekoppeld."))
-    return redirect("bpbieb:mijn")
+    return redirect("blueprinttrade:mijn")
 
 
 @login_required
-@permission_required("bpbieb.basic_access")
+@permission_required("blueprinttrade.basic_access")
 @token_required(scopes=[esi.SCOPE])
 def koppelen(request, token) -> HttpResponse:
     """Character koppelen zodat we z'n blueprints mogen lezen."""
     ververs_character(token.character_id)
     messages.success(request, _("%(naam)s is gekoppeld en opgehaald.")
                      % {"naam": token.character_name})
-    return redirect("bpbieb:mijn")
+    return redirect("blueprinttrade:mijn")

@@ -53,7 +53,7 @@ class Blueprint(models.Model):
 
     character = models.ForeignKey(
         "eveonline.EveCharacter", on_delete=models.CASCADE,
-        related_name="bpbieb_blueprints", verbose_name=_("Eigenaar"),
+        related_name="blueprinttrade_blueprints", verbose_name=_("Eigenaar"),
     )
     item_id = models.BigIntegerField(_("Item-id"), unique=True)
     eve_type = models.ForeignKey(
@@ -142,11 +142,11 @@ class Verzoek(models.Model):
     )
     eigenaar = models.ForeignKey(
         "eveonline.EveCharacter", on_delete=models.CASCADE,
-        related_name="bpbieb_verzoeken", verbose_name=_("Eigenaar"),
+        related_name="blueprinttrade_verzoeken", verbose_name=_("Eigenaar"),
     )
     aanvrager = models.ForeignKey(
         User, on_delete=models.CASCADE,
-        related_name="bpbieb_verzoeken", verbose_name=_("Aanvrager"),
+        related_name="blueprinttrade_verzoeken", verbose_name=_("Aanvrager"),
     )
     aantal = models.PositiveIntegerField(_("Aantal kopieën"), default=1)
     runs = models.PositiveIntegerField(_("Runs per kopie"), default=1)

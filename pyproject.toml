@@ -5,7 +5,7 @@ requires = [
 ]
 
 [project]
-name = "aa-bpbieb"
+name = "aa-blueprinttrade"
 description = "Blueprint Bibliotheek voor Alliance Auth — wie heeft welke blueprint, en vraag er een kopie van aan."
 readme = "README.md"
 keywords = [
@@ -41,7 +41,7 @@ dependencies = [
 ]
 
 [tool.hatch]
-version.path = "bpbieb/__init__.py"
+version.path = "blueprinttrade/__init__.py"
 build.include = [
-    "/bpbieb",
+    "/blueprinttrade",
 ]

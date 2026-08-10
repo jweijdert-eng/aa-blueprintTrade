@@ -34,13 +34,13 @@ def ververs_character(character_id):
 
     rijen = blueprints(character_id)
     if rijen is None:
-        logger.info("bpbieb: geen (geldig) token voor %s", character_id)
+        logger.info("blueprinttrade: geen (geldig) token voor %s", character_id)
         return 0
 
     try:
         character = EveCharacter.objects.get(character_id=character_id)
     except EveCharacter.DoesNotExist:
-        logger.info("bpbieb: character %s staat niet in AA", character_id)
+        logger.info("blueprinttrade: character %s staat niet in AA", character_id)
         return 0
 
     # Locaties in één keer vooraf: dezelfde hangar komt bij tientallen
@@ -53,7 +53,7 @@ def ververs_character(character_id):
         try:
             eve_type = _eve_type(rij["type_id"])
         except Exception as fout:  # noqa: BLE001 — één rot type mag de rest niet slopen
-            logger.warning("bpbieb: type %s niet op te halen: %s", rij.get("type_id"), fout)
+            logger.warning("blueprinttrade: type %s niet op te halen: %s", rij.get("type_id"), fout)
             continue
 
         Blueprint.objects.update_or_create(
@@ -76,7 +76,7 @@ def ververs_character(character_id):
                  .filter(character=character)
                  .exclude(item_id__in=gezien)
                  .delete())
-    logger.info("bpbieb: %s → %s blueprints (%s verdwenen)",
+    logger.info("blueprinttrade: %s → %s blueprints (%s verdwenen)",
                 character.character_name, len(gezien), verdwenen[0])
     return len(gezien)
 
@@ -85,7 +85,7 @@ def ververs_character(character_id):
 def ververs_alles():
     """Alle gekoppelde characters langslopen. Hangt aan Celery beat."""
     ids = gekoppelde_character_ids()
-    logger.info("bpbieb: %s gekoppelde characters verversen", len(ids))
+    logger.info("blueprinttrade: %s gekoppelde characters verversen", len(ids))
     for character_id in ids:
         ververs_character.delay(character_id)
     return len(ids)

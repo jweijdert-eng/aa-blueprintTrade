@@ -36,7 +36,7 @@ def _discord(titel, tekst, kleur, velden=None):
         r = requests.post(url, json={"embeds": [embed]}, timeout=8)
         return r.ok
     except Exception as fout:  # noqa: BLE001
-        logger.warning("bpbieb: Discord-melding faalde: %s", fout)
+        logger.warning("blueprinttrade: Discord-melding faalde: %s", fout)
         return False
 
 
@@ -48,7 +48,7 @@ def _aa_notify(user, titel, tekst, niveau="info"):
 
         notify(user, titel, tekst, niveau)
     except Exception as fout:  # noqa: BLE001
-        logger.warning("bpbieb: AA-notificatie faalde: %s", fout)
+        logger.warning("blueprinttrade: AA-notificatie faalde: %s", fout)
 
 
 def nieuw_verzoek(verzoek):

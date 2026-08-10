@@ -2,9 +2,9 @@
 
 from django.urls import path
 
-from bpbieb import views
+from blueprinttrade import views
 
-app_name = "bpbieb"
+app_name = "blueprinttrade"
 
 urlpatterns = [
     path("", views.bibliotheek, name="index"),

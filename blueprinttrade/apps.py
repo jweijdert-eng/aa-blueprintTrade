@@ -1,9 +1,9 @@
 from django.apps import AppConfig
 
-from bpbieb import __version__
+from blueprinttrade import __version__
 
 
 class BpbiebConfig(AppConfig):
-    name = "bpbieb"
-    label = "bpbieb"
+    name = "blueprinttrade"
+    label = "blueprinttrade"
     verbose_name = f"Blueprint Bibliotheek v{__version__}"

@@ -1,4 +1,4 @@
-{% extends "bpbieb/base.html" %}
+{% extends "blueprinttrade/base.html" %}
 {% load i18n %}
 
 {% block bp_title %}{% translate "Mijn blueprints" %}{% endblock %}
@@ -28,8 +28,8 @@
     </div>
 
     <div class="bp-knoppen">
-        <a class="bp-knop" href="{% url 'bpbieb:koppelen' %}">{% translate "Character koppelen" %}</a>
-        <form method="post" action="{% url 'bpbieb:verversen' %}">
+        <a class="bp-knop" href="{% url 'blueprinttrade:koppelen' %}">{% translate "Character koppelen" %}</a>
+        <form method="post" action="{% url 'blueprinttrade:verversen' %}">
             {% csrf_token %}
             <button class="bp-knop bp-knop-leeg" type="submit">{% translate "Nu ophalen" %}</button>
         </form>

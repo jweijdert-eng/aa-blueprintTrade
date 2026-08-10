@@ -66,7 +66,7 @@ def resolve_veel(location_ids, character_id=None) -> dict:
     if character_id:
         rijen = esi.assets(character_id)
         if rijen is None:
-            logger.info("bpbieb: geen assets-scope voor %s, containers blijven naamloos",
+            logger.info("blueprinttrade: geen assets-scope voor %s, containers blijven naamloos",
                         character_id)
         else:
             index = {int(r["item_id"]): r for r in rijen}
@@ -93,7 +93,7 @@ def resolve_veel(location_ids, character_id=None) -> dict:
             naam = f"{ouder_naam} — {eigen}" if ouder_naam else eigen
 
         if not naam:
-            logger.info("bpbieb: locatie %s (%s) niet op te lossen", location_id, soort)
+            logger.info("blueprinttrade: locatie %s (%s) niet op te lossen", location_id, soort)
 
         locatie, _nieuw = Locatie.objects.update_or_create(
             pk=location_id, defaults={"naam": naam, "soort": soort})

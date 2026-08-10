@@ -56,4 +56,4 @@ class InstellingenAdmin(admin.ModelAdmin):
 
     def changelist_view(self, request, extra_context=None):
         """Meteen door naar de enige rij — een lijst van één regel is onzin."""
-        return redirect("admin:bpbieb_instellingen_change", Instellingen.load().pk)
+        return redirect("admin:blueprinttrade_instellingen_change", Instellingen.load().pk)

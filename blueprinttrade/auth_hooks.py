@@ -11,7 +11,7 @@ from django.utils.translation import gettext_lazy as _
 from allianceauth import hooks
 from allianceauth.services.hooks import MenuItemHook, UrlHook
 
-from bpbieb import urls
+from blueprinttrade import urls
 
 
 class BlueprintBiebMenuItem(MenuItemHook):
@@ -20,13 +20,13 @@ class BlueprintBiebMenuItem(MenuItemHook):
             self,
             _("Blueprints"),
             "fas fa-scroll fa-fw",
-            "bpbieb:index",
+            "blueprinttrade:index",
             order=1020,
-            navactive=["bpbieb:"],
+            navactive=["blueprinttrade:"],
         )
 
     def render(self, request):
-        if not request.user.has_perm("bpbieb.basic_access"):
+        if not request.user.has_perm("blueprinttrade.basic_access"):
             return ""
 
         # Badge met wat er op jóu ligt te wachten, zodat een aanvraag niet
@@ -34,7 +34,7 @@ class BlueprintBiebMenuItem(MenuItemHook):
         try:
             from allianceauth.eveonline.models import EveCharacter
 
-            from bpbieb.models import Verzoek
+            from blueprinttrade.models import Verzoek
 
             openstaand = Verzoek.objects.filter(
                 status=Verzoek.OPEN,
@@ -55,4 +55,4 @@ def register_menu():
 
 @hooks.register("url_hook")
 def register_urls():
-    return UrlHook(urls, "bpbieb", r"^blueprints/")
+    return UrlHook(urls, "blueprinttrade", r"^blueprints/")

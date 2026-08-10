@@ -12,7 +12,7 @@ import requests
 logger = logging.getLogger(__name__)
 
 ESI = "https://esi.evetech.net/latest"
-UA = {"User-Agent": "aa-bpbieb (Alliance Auth plugin; maintainer: Dutch Legions)"}
+UA = {"User-Agent": "aa-blueprinttrade (Alliance Auth plugin; maintainer: Dutch Legions)"}
 
 SCOPE = "esi-characters.read_blueprints.v1"
 # Niet gevraagd bij het koppelen: structuurnamen zijn mooi meegenomen, maar een
@@ -42,7 +42,7 @@ def _request(path, token, params=None):
                              params={"datasource": "tranquility", **(params or {})},
                              timeout=20)
         except requests.RequestException as exc:
-            logger.info("bpbieb: %s mislukt (poging %s): %s", path, poging, exc)
+            logger.info("blueprinttrade: %s mislukt (poging %s): %s", path, poging, exc)
             time.sleep(min(2 ** poging * 0.25, 4))
             continue
 
@@ -50,7 +50,7 @@ def _request(path, token, params=None):
             resterend = r.headers.get("X-Esi-Error-Limit-Remain")
             if resterend is not None and int(resterend) < 10:
                 wachten = int(r.headers.get("X-Esi-Error-Limit-Reset", 5))
-                logger.warning("bpbieb: ESI-foutlimiet bijna op (%s over) — %ss wachten",
+                logger.warning("blueprinttrade: ESI-foutlimiet bijna op (%s over) — %ss wachten",
                                resterend, wachten)
                 time.sleep(min(wachten, 10))
             try:
@@ -62,7 +62,7 @@ def _request(path, token, params=None):
             time.sleep(int(r.headers.get("Retry-After", 0)) or min(2 ** poging * 0.5, 8))
             continue
 
-        logger.info("bpbieb: %s gaf %s", path, r.status_code)
+        logger.info("blueprinttrade: %s gaf %s", path, r.status_code)
         return None, r.headers
     return None, {}
 
@@ -172,14 +172,14 @@ def asset_namen(character_id, item_ids):
                               params={"datasource": "tranquility"},
                               json=blok, timeout=20)
             if r.status_code != 200:
-                logger.info("bpbieb: assets/names gaf %s", r.status_code)
+                logger.info("blueprinttrade: assets/names gaf %s", r.status_code)
                 continue
             for rij in r.json():
                 naam = (rij.get("name") or "").strip()
                 if naam and naam != "None":
                     uit[int(rij["item_id"])] = naam
         except (requests.RequestException, ValueError) as fout:
-            logger.info("bpbieb: assets/names mislukt: %s", fout)
+            logger.info("blueprinttrade: assets/names mislukt: %s", fout)
     return uit
 
 
